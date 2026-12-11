@@ -1,0 +1,604 @@
+openapi: 3.0.3
+info:
+  title: AtelierCampus Partie 3 — API REST
+  version: 3.0.0
+  description: |
+    API de gestion des ateliers et inscriptions de l'Université Centrale.
+    Authentification par session (cookie JSESSIONID) et protection CSRF sur
+    toutes les écritures. Les erreurs utilisent un corps JSON uniforme.
+  contact:
+    name: Samer Rayen Ncib
+servers:
+  - url: http://localhost:8080
+    description: Application locale Spring Boot
+
+tags:
+  - name: Authentification
+  - name: Catalogue
+  - name: Étudiant
+  - name: Gestionnaire
+
+security:
+  - cookieAuth: []
+
+paths:
+  /api/csrf:
+    get:
+      tags: [Authentification]
+      summary: Jeton CSRF de la session courante
+      security: []
+      responses:
+        '200':
+          description: Jeton et nom d'en-tête à utiliser
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CsrfResponse'
+
+  /api/auth/login:
+    post:
+      tags: [Authentification]
+      summary: Connexion par email et mot de passe
+      description: |
+        Vérifie le mot de passe BCrypt, régénère l'identifiant de session et
+        enregistre le contexte de sécurité dans la nouvelle session.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Connexion réussie
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/LoginResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/auth/logout:
+    post:
+      tags: [Authentification]
+      summary: Déconnexion et invalidation de la session
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '204':
+          description: Session invalidée, cookie supprimé
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/me:
+    get:
+      tags: [Authentification]
+      summary: Profil de la session courante
+      responses:
+        '200':
+          description: Profil
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MeResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+
+  /api/ateliers:
+    get:
+      tags: [Catalogue]
+      summary: Catalogue public des ateliers futurs disponibles
+      description: |
+        Retourne uniquement les ateliers dont la date est future et dont le
+        nombre d'inscriptions CONFIRMEE est inférieur à la capacité. Le filtre
+        `q` est facultatif et s'applique au titre.
+      security: []
+      parameters:
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+          description: Filtre facultatif sur le titre
+      responses:
+        '200':
+          description: Liste des ateliers
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AtelierDto'
+    post:
+      tags: [Gestionnaire]
+      summary: Créer un atelier
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtelierRequest'
+      responses:
+        '201':
+          description: Atelier créé, en-tête Location renseigné
+          headers:
+            Location:
+              schema:
+                type: string
+              example: /api/ateliers/5
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtelierDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/ateliers/tous:
+    get:
+      tags: [Gestionnaire]
+      summary: Vue complète des ateliers (passés et complets inclus)
+      responses:
+        '200':
+          description: Liste complète
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AtelierDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+  /api/ateliers/recherche:
+    get:
+      tags: [Catalogue]
+      summary: Recherche JPQL paramétrée par titre
+      security: []
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Résultats
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AtelierDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+
+  /api/ateliers/{id}:
+    parameters:
+      - $ref: '#/components/parameters/AtelierId'
+    get:
+      tags: [Catalogue]
+      summary: Détail d'un atelier
+      security: []
+      responses:
+        '200':
+          description: Atelier
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtelierDto'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    put:
+      tags: [Gestionnaire]
+      summary: Modifier un atelier
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtelierRequest'
+      responses:
+        '200':
+          description: Atelier modifié
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AtelierDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+    delete:
+      tags: [Gestionnaire]
+      summary: Supprimer un atelier sans inscription confirmée
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '204':
+          description: Atelier supprimé
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/ateliers/{id}/inscriptions:
+    parameters:
+      - $ref: '#/components/parameters/AtelierId'
+    get:
+      tags: [Gestionnaire]
+      summary: Participants d'un atelier
+      description: Endpoint demandé par le cahier des charges de la Partie 3.
+      responses:
+        '200':
+          description: Inscriptions de l'atelier, ordonnées par date
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InscriptionDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+
+  /api/ateliers/{id}/inscrits:
+    parameters:
+      - $ref: '#/components/parameters/AtelierId'
+    get:
+      tags: [Gestionnaire]
+      summary: Alias historique des participants
+      deprecated: true
+      responses:
+        '200':
+          description: Identique à /inscriptions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InscriptionDto'
+
+  /api/inscriptions:
+    post:
+      tags: [Étudiant]
+      summary: S'inscrire à un atelier ou réactiver une inscription annulée
+      description: |
+        L'identifiant étudiant n'est jamais lu dans le corps : il provient de la
+        session authentifiée. Un atelier passé, complet ou déjà confirmé renvoie
+        409. Une inscription annulée est réactivée avec le même identifiant.
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InscriptionRequest'
+      responses:
+        '201':
+          description: Inscription confirmée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InscriptionDto'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/inscriptions/{id}/annulation:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+    put:
+      tags: [Étudiant]
+      summary: Annuler sa propre inscription
+      description: |
+        Le contrôle de propriété compare l'email de la session à celui de
+        l'inscription. L'annulation d'une inscription d'autrui renvoie 403.
+      parameters:
+        - $ref: '#/components/parameters/CsrfHeader'
+      responses:
+        '200':
+          description: Inscription annulée
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InscriptionDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+
+  /api/mes-inscriptions:
+    get:
+      tags: [Étudiant]
+      summary: Inscriptions de l'étudiant connecté
+      parameters:
+        - name: confirmees
+          in: query
+          required: false
+          schema:
+            type: boolean
+            default: false
+          description: Si vrai, ne retourne que les inscriptions CONFIRMEE
+      responses:
+        '200':
+          description: Historique (ou filtre confirmé)
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/InscriptionDto'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+
+components:
+  securitySchemes:
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+
+  parameters:
+    CsrfHeader:
+      name: X-CSRF-TOKEN
+      in: header
+      required: true
+      schema:
+        type: string
+      description: Jeton obtenu via GET /api/csrf
+    AtelierId:
+      name: id
+      in: path
+      required: true
+      schema:
+        type: integer
+        format: int64
+
+  responses:
+    BadRequest:
+      description: Données invalides
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErreurApi'
+    Unauthorized:
+      description: Session absente ou identifiants incorrects
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErreurApi'
+    Forbidden:
+      description: Rôle insuffisant, CSRF absent ou ressource d'autrui
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErreurApi'
+    NotFound:
+      description: Ressource inconnue
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErreurApi'
+    Conflict:
+      description: Règle métier violée (complet, doublon, déjà commencé, capacité)
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErreurApi'
+
+  schemas:
+    CsrfResponse:
+      type: object
+      required: [token, headerName]
+      properties:
+        token:
+          type: string
+        headerName:
+          type: string
+          example: X-CSRF-TOKEN
+
+    LoginRequest:
+      type: object
+      required: [email, motDePasse]
+      properties:
+        email:
+          type: string
+          format: email
+          example: ahmed@gmail.com
+        motDePasse:
+          type: string
+          format: password
+          example: Etudiant2026!
+
+    LoginResponse:
+      type: object
+      properties:
+        email:
+          type: string
+        nom:
+          type: string
+        role:
+          type: string
+          enum: [ETUDIANT, GESTIONNAIRE]
+
+    MeResponse:
+      type: object
+      properties:
+        email:
+          type: string
+        nom:
+          type: string
+        role:
+          type: string
+          enum: [ETUDIANT, GESTIONNAIRE]
+
+    AtelierRequest:
+      type: object
+      required: [titre, description, dateHeure, capacite]
+      properties:
+        titre:
+          type: string
+          maxLength: 180
+        description:
+          type: string
+          maxLength: 4000
+        dateHeure:
+          type: string
+          format: date-time
+          description: Doit être dans le futur
+        capacite:
+          type: integer
+          minimum: 1
+          maximum: 10000
+        animateur:
+          type: string
+          maxLength: 200
+          nullable: true
+        salle:
+          type: string
+          maxLength: 100
+          nullable: true
+        niveau:
+          type: string
+          maxLength: 50
+          nullable: true
+
+    AtelierDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        titre:
+          type: string
+        description:
+          type: string
+        animateur:
+          type: string
+          nullable: true
+        salle:
+          type: string
+          nullable: true
+        niveau:
+          type: string
+          nullable: true
+        dateHeure:
+          type: string
+          format: date-time
+        capacite:
+          type: integer
+        inscriptionsConfirmees:
+          type: integer
+        placesDisponibles:
+          type: integer
+        complet:
+          type: boolean
+        commence:
+          type: boolean
+
+    InscriptionRequest:
+      type: object
+      required: [atelierId]
+      properties:
+        atelierId:
+          type: integer
+          format: int64
+
+    InscriptionDto:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+        etudiantId:
+          type: integer
+          format: int64
+        etudiantNom:
+          type: string
+        etudiantEmail:
+          type: string
+        atelierId:
+          type: integer
+          format: int64
+        atelierTitre:
+          type: string
+        dateAtelier:
+          type: string
+          format: date-time
+        dateInscription:
+          type: string
+          format: date-time
+        statut:
+          type: string
+          enum: [CONFIRMEE, ANNULEE]
+
+    ErreurApi:
+      type: object
+      properties:
+        horodatage:
+          type: string
+          format: date-time
+        status:
+          type: integer
+        erreur:
+          type: string
+        message:
+          type: string
+        chemin:
+          type: string
+        details:
+          type: object
+          additionalProperties:
+            type: string
+          nullable: true

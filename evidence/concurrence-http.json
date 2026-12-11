@@ -1,0 +1,71 @@
+{
+  "date": "2026-12-11T22:26:00.904Z",
+  "baseUrl": "http://localhost:8080",
+  "scenario": "Deux inscriptions simultanées sur un atelier de capacité 1",
+  "atelier": {
+    "id": 5,
+    "capacite": 1,
+    "titre": "Atelier concurrence HTTP (dernière place)"
+  },
+  "etudiants": [
+    "karim@gmail.com",
+    "youssef@gmail.com"
+  ],
+  "requetesSimultanees": {
+    "debutCommunMs": 1797027960800,
+    "dureeTotaleMs": 78,
+    "resultats": [
+      {
+        "etudiant": "karim@gmail.com",
+        "statut": 201,
+        "dureeMs": 66,
+        "corps": {
+          "id": 6,
+          "etudiantId": 5,
+          "etudiantNom": "Karim Saidi",
+          "etudiantEmail": "karim@gmail.com",
+          "atelierId": 5,
+          "atelierTitre": "Atelier concurrence HTTP (dernière place)",
+          "dateAtelier": "2027-01-25T10:00:00",
+          "dateInscription": "2026-12-11T23:26:00.8533239",
+          "statut": "CONFIRMEE"
+        }
+      },
+      {
+        "etudiant": "youssef@gmail.com",
+        "statut": 409,
+        "dureeMs": 77,
+        "corps": {
+          "horodatage": "2026-12-11T23:26:00.873886100+01:00",
+          "status": 409,
+          "erreur": "Conflict",
+          "message": "Cet atelier est complet : aucune place disponible",
+          "chemin": "/api/inscriptions",
+          "details": null
+        }
+      }
+    ]
+  },
+  "participants": [
+    {
+      "id": 6,
+      "etudiantId": 5,
+      "etudiantNom": "Karim Saidi",
+      "etudiantEmail": "karim@gmail.com",
+      "atelierId": 5,
+      "atelierTitre": "Atelier concurrence HTTP (dernière place)",
+      "dateAtelier": "2027-01-25T10:00:00",
+      "dateInscription": "2026-12-11T23:26:00.853324",
+      "statut": "CONFIRMEE"
+    }
+  ],
+  "inscriptionsConfirmees": 1,
+  "attendu": {
+    "statuts": [
+      201,
+      409
+    ],
+    "inscriptionsConfirmees": 1
+  },
+  "conforme": true
+}

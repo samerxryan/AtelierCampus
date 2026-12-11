@@ -1,0 +1,97 @@
+{
+  "baseUrl": "http://localhost:8080",
+  "navigateur": "Google Chrome (headless) via playwright-core",
+  "captures": [
+    {
+      "fichier": "01_accueil_catalogue_public.png",
+      "description": "Accueil public et catalogue des ateliers futurs disponibles",
+      "date": "2026-12-11T22:27:52.221Z"
+    },
+    {
+      "fichier": "02_recherche_OWASP.png",
+      "description": "Recherche JPQL paramétrée « OWASP » : un seul atelier retourné",
+      "date": "2026-12-11T22:27:52.449Z"
+    },
+    {
+      "fichier": "03_detail_atelier.png",
+      "description": "Détail d’un atelier : capacité, confirmés et places restantes",
+      "date": "2026-12-11T22:27:52.785Z"
+    },
+    {
+      "fichier": "04_connexion_etudiant.png",
+      "description": "Formulaire de connexion étudiant (session, BCrypt, CSRF)",
+      "date": "2026-12-11T22:27:54.055Z"
+    },
+    {
+      "fichier": "05_espace_etudiant.png",
+      "description": "Espace étudiant authentifié : inscription confirmée existante",
+      "date": "2026-12-11T22:27:59.964Z"
+    },
+    {
+      "fichier": "06_inscription_confirmee.png",
+      "description": "Inscription confirmée : toast de succès et place réservée",
+      "date": "2026-12-11T22:28:00.245Z"
+    },
+    {
+      "fichier": "07_mes_inscriptions_confirmee.png",
+      "description": "Mes inscriptions : deux lignes CONFIRMÉE et action Annuler",
+      "date": "2026-12-11T22:28:05.063Z"
+    },
+    {
+      "fichier": "08_annulation.png",
+      "description": "Annulation : la place est restituée, le statut passe à ANNULÉE",
+      "date": "2026-12-11T22:28:10.082Z"
+    },
+    {
+      "fichier": "09_reactivation.png",
+      "description": "Réactivation : même enregistrement réutilisé, statut CONFIRMÉE",
+      "date": "2026-12-11T22:28:15.088Z"
+    },
+    {
+      "fichier": "10_gestionnaire_tableau_de_bord.png",
+      "description": "Tableau de bord gestionnaire : indicateurs et les quatre ateliers",
+      "date": "2026-12-11T22:28:21.420Z"
+    },
+    {
+      "fichier": "11_gestionnaire_formulaire.png",
+      "description": "Formulaire de création d’un atelier (validation côté client et serveur)",
+      "date": "2026-12-11T22:28:22.018Z"
+    },
+    {
+      "fichier": "12_gestionnaire_atelier_cree.png",
+      "description": "Atelier créé et visible immédiatement dans le tableau de bord",
+      "date": "2026-12-11T22:28:27.051Z"
+    },
+    {
+      "fichier": "13_gestionnaire_participants.png",
+      "description": "Participants d’un atelier avec statut de chaque inscription",
+      "date": "2026-12-11T22:28:27.357Z"
+    },
+    {
+      "fichier": "14_api_400_401_403_404.png",
+      "description": "Statuts réels 400, 401, 403 et 404 observés sur l’API",
+      "date": "2026-12-11T22:28:30.394Z"
+    },
+    {
+      "fichier": "15_api_csrf_ownership_409.png",
+      "description": "CSRF absent, propriété d’une inscription et atelier complet : 403/409",
+      "date": "2026-12-11T22:28:34.011Z"
+    },
+    {
+      "fichier": "16_concurrence_http.png",
+      "description": "Preuve HTTP réelle : deux inscriptions simultanées, un 201 et un 409",
+      "date": "2026-12-11T22:40:25.695Z",
+      "remarque": "Recapturée après exposition publique de la preuve JSON et ajout du résumé 201/409."
+    },
+    {
+      "fichier": "17_api_401_json.png",
+      "description": "Réponse JSON 401 sur /api/mes-inscriptions sans session",
+      "date": "2026-12-11T22:28:34.684Z"
+    },
+    {
+      "fichier": "18_api_404_json.png",
+      "description": "Réponse JSON 404 sur un atelier inexistant",
+      "date": "2026-12-11T22:28:34.809Z"
+    }
+  ]
+}
