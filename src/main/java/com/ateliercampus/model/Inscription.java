@@ -5,12 +5,16 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Objects;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
 
 /**
  * Modèle représentant une inscription d'un étudiant à un atelier.
  * Conforme au modèle minimal commun : id, étudiant, atelier, dateInscription, statut CONFIRMEE ou ANNULEE.
  * Le couple étudiant/atelier est unique.
  */
+@Entity
+@Table(name = "inscriptions", uniqueConstraints = @UniqueConstraint(name = "uk_inscription_etudiant_atelier", columnNames = {"etudiant_id", "atelier_id"}), indexes = @Index(name = "ix_inscription_atelier_statut", columnList = "atelier_id,statut"))
 public class Inscription implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -19,10 +23,17 @@ public class Inscription implements Serializable {
         ANNULEE
     }
 
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @NotNull @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "etudiant_id", nullable = false)
     private Etudiant etudiant;
+    @NotNull @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "atelier_id", nullable = false)
     private Atelier atelier;
+    @NotNull @Column(name = "date_inscription", nullable = false)
     private LocalDateTime dateInscription;
+    @NotNull @Enumerated(EnumType.STRING) @Column(nullable = false, length = 20)
     private Statut statut;
 
     public Inscription() {

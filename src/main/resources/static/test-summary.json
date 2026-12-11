@@ -1,0 +1,235 @@
+{
+  "origine": "Rapports XML Maven Surefire générés par mvnw test",
+  "dateGeneration": "2026-12-09T19:50:31Z",
+  "total": 45,
+  "reussis": 45,
+  "echoues": 0,
+  "ignores": 0,
+  "tests": [
+    {
+      "test": "deuxDemandesConcurentesNeDepassentPasLaCapacite",
+      "classe": "com.ateliercampus.dao.JdbcBusinessIntegrationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "suppressionEtReductionRespectentLesInscriptionsConfirmees",
+      "classe": "com.ateliercampus.dao.JdbcBusinessIntegrationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "atelierCompletEtAtelierCommenceSontRefuses",
+      "classe": "com.ateliercampus.dao.JdbcBusinessIntegrationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "inscriptionEtAnnulationReactivateLeMemeEnregistrement",
+      "classe": "com.ateliercampus.dao.JdbcBusinessIntegrationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "etudiantNePeutPasAnnulerUneInscriptionDUnAutreEtudiant",
+      "classe": "com.ateliercampus.dao.JdbcBusinessIntegrationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "rechercheParametreeNeTraitePasLeTexteCommeSql",
+      "classe": "com.ateliercampus.dao.JdbcBusinessIntegrationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testAteliersSituations",
+      "classe": "com.ateliercampus.data.DataStoreTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testGetAtelierByIdString",
+      "classe": "com.ateliercampus.data.DataStoreTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testInscriptionsReference",
+      "classe": "com.ateliercampus.data.DataStoreTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testEtudiantsInitialises",
+      "classe": "com.ateliercampus.data.DataStoreTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "roleEtudiantNePeutPasCreerAtelier",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "endpointPriveRequiertUneSession",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "doublonRenvoie409SansAjouterUneSecondeLigne",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "gestionnairePeutCreerModifierEtSupprimer",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "gestionnaireNePeutReduireCapaciteSousInscriptionsConfirmees",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "atelierCompletEtCommenceRefusentInscription",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "uneSeuleDemandeObtientLaDernierePlace",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "etudiantPeutAnnulerEtReactiverLaMemeInscription",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "unEtudiantNePeutPasAnnulerLaLigneDUnAutre",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "saisieAtelierInvalideRenvoie400",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "mutationSansJetonCsrfEstRefusee",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "atelierInconnuRenvoie404",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "catalogueEstPublicEtChargeDepuisJpa",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "gestionnaireNePeutSupprimerUnAtelierAvecInscriptionsConfirmees",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "interfaceStatiqueEstAccessibleSansSession",
+      "classe": "com.ateliercampus.Partie3ApiTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario4_AtelierInconnu",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testAtelierIdInvalide",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario5_ProtectionXSS",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario3_NomVide(String)[1]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario3_NomVide(String)[2]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario3_NomVide(String)[3]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario3_NomVide(String)[4]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario2_EmailInvalide(String)[1]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario2_EmailInvalide(String)[2]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario2_EmailInvalide(String)[3]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario2_EmailInvalide(String)[4]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario2_EmailInvalide(String)[5]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario2_EmailInvalide(String)[6]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario2_EmailInvalide(String)[7]",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testScenario1_SaisieValide",
+      "classe": "com.ateliercampus.util.ValidationTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testDoGetRedirectsToCatalogue",
+      "classe": "com.ateliercampus.web.TraitementServletTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testDoPostEmptyNomForwardToInscription",
+      "classe": "com.ateliercampus.web.TraitementServletTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testDoPostUnknownWorkshopForwardToInscription",
+      "classe": "com.ateliercampus.web.TraitementServletTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testDoPostInvalidEmailForwardToInscription",
+      "classe": "com.ateliercampus.web.TraitementServletTest",
+      "resultat": "RÉUSSI"
+    },
+    {
+      "test": "testDoPostValidForwardToRecapitulatif",
+      "classe": "com.ateliercampus.web.TraitementServletTest",
+      "resultat": "RÉUSSI"
+    }
+  ]
+}

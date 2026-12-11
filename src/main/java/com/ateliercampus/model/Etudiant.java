@@ -2,18 +2,31 @@ package com.ateliercampus.model;
 
 import java.io.Serializable;
 import java.util.Objects;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 /**
  * Modèle représentant un étudiant inscrit ou candidat aux ateliers.
  * Conforme au modèle minimal commun : id, nom non vide, email valide et unique.
  */
+@Entity
+@Table(name = "etudiants", uniqueConstraints = @UniqueConstraint(name = "uk_etudiant_email", columnNames = "email"))
 public class Etudiant implements Serializable {
     private static final long serialVersionUID = 1L;
 
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @NotBlank @Size(max = 100)
     private String nom;
+    @NotBlank @Email @Size(max = 120) @Column(nullable = false, length = 120)
     private String email;
+    @Column(name = "mot_de_passe", nullable = false, length = 60)
+    private String motDePasse;
+    @NotBlank @Column(nullable = false, length = 20)
     private String role;
+
+    @OneToMany(mappedBy = "etudiant", fetch = FetchType.LAZY)
+    private java.util.List<Inscription> inscriptions = new java.util.ArrayList<>();
 
     public Etudiant() {
     }
@@ -49,6 +62,8 @@ public class Etudiant implements Serializable {
     }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+    public String getMotDePasse() { return motDePasse; }
+    public void setMotDePasse(String motDePasse) { this.motDePasse = motDePasse; }
 
     @Override
     public boolean equals(Object o) {

@@ -5,11 +5,17 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.Locale;
 import java.util.Objects;
+import java.util.ArrayList;
+import java.util.List;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 
 /**
  * Modèle représentant un atelier de cybersécurité.
  * Conforme au modèle minimal commun : id, titre, description, dateHeure, capacite strictement positive.
  */
+@Entity
+@Table(name = "ateliers")
 public class Atelier implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -18,15 +24,24 @@ public class Atelier implements Serializable {
     public static final DateTimeFormatter FORMATTER_COURT = 
             DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm", Locale.FRENCH);
 
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @NotBlank @Size(max = 180)
     private String titre;
+    @Column(length = 4000)
     private String descriptionCourte;
+    @NotBlank @Column(nullable = false, length = 4000)
     private String description;
+    @NotNull @Column(name = "date_heure", nullable = false)
     private LocalDateTime dateHeure;
+    @Min(1) @Column(nullable = false)
     private int capacite; // Strictement positive
     private String animateur;
     private String salle;
     private String niveau;
+
+    @OneToMany(mappedBy = "atelier", fetch = FetchType.LAZY)
+    private List<Inscription> inscriptions = new ArrayList<>();
 
     public Atelier() {
     }

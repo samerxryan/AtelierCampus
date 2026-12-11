@@ -34,6 +34,7 @@ public class DataStore {
      * Initialisation des données de référence (étudiants, ateliers et inscriptions fictives).
      */
     private void initData() {
+        LocalDateTime demonstrationNow = LocalDateTime.now();
         // 1. Initialisation des 5 étudiants fictifs requis
         Etudiant e1 = new Etudiant(1L, "Ahmed Ben Ali", "ahmed@gmail.com");
         Etudiant e2 = new Etudiant(2L, "Mohamed Trabelsi", "mohamed@gmail.com");
@@ -58,7 +59,7 @@ public class DataStore {
                         "protection contre les attaques Cross-Site Scripting (XSS), gestion sécurisée des sessions HTTP, " +
                         "et manipulation d'outils d'audit web. Des laboratoires pratiques permettront aux participants " +
                         "d'expérimenter attaques et remédiations sur un environnement dédié.",
-                LocalDateTime.of(2026, 11, 20, 14, 0),
+                demonstrationNow.plusDays(2).withHour(14).withMinute(0),
                 25,
                 "Dr Riadh Bouslimi",
                 "Lab Cyber A-102",
@@ -74,7 +75,7 @@ public class DataStore {
                         "Cet atelier guide les étudiants dans l'extraction de journaux d'événements, l'investigation " +
                         "de dumps mémoire (Volatility), la détection de charges virales persistantes et la rédaction " +
                         "d'un rapport d'incident conforme aux standards CERT.",
-                LocalDateTime.of(2026, 11, 27, 9, 30),
+                demonstrationNow.plusDays(5).withHour(9).withMinute(30),
                 20,
                 "Ing. Hichem Ben Salem",
                 "Salle Réseau B-204",
@@ -89,7 +90,7 @@ public class DataStore {
                 "Approfondissement des primitives cryptographiques modernes : RSA, courbes elliptiques, hachage " +
                         "résistant aux collisions et signature électronique. Analyse pratique des protocoles TLS 1.3, " +
                         "des smart contracts Ethereum et des vulnérabilités classiques de gestion de clés privées.",
-                LocalDateTime.of(2026, 12, 4, 15, 0),
+                demonstrationNow.plusDays(8).withHour(15).withMinute(0),
                 3,
                 "Prof. Sonia Ghrabi",
                 "Amphi Conférence 3",
@@ -104,7 +105,7 @@ public class DataStore {
                 "Session d'initiation et de perfectionnement aux tests d'intrusion réseau : découverte d'hôtes avec Nmap, " +
                         "analyse des protocoles SMB/Active Directory, utilisation de scanners de vulnérabilités et application " +
                         "des règles déontologiques du pentest éthique.",
-                LocalDateTime.of(2026, 10, 15, 10, 0),
+                demonstrationNow.minusDays(2).withHour(10).withMinute(0),
                 15,
                 "Dr Riadh Bouslimi",
                 "Lab Cyber A-101",

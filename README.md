@@ -1,4 +1,22 @@
-# AtelierCampus — Partie 2
+# AtelierCampus — Partie 2 et Partie 3
+
+## Exécution de la Partie 3 (Spring Boot)
+
+La version Partie 3 se lance comme application Spring Boot avec Tomcat embarqué et une base H2 fichier locale. Elle est fournie en jar exécutable après compilation.
+
+```powershell
+java -jar target/AtelierCampus-P3.jar
+```
+
+Ouvrir ensuite `http://localhost:8080/`. Les comptes de démonstration Partie 3 sont documentés dans [documentation/DEMO_ACCOUNTS.md](documentation/DEMO_ACCOUNTS.md). Pour compiler et exécuter la suite de tests :
+
+```powershell
+./mvnw.cmd test
+```
+
+Le dernier audit a exécuté 45 tests automatisés : 45 réussis, 0 échec, 0 erreur, 0 ignoré. Voir [documentation/RUN_PARTIE3.md](documentation/RUN_PARTIE3.md), [evidence/screenshots/INDEX.md](evidence/screenshots/INDEX.md) et le rapport PDF Partie 3 dans `rapport/`.
+
+Les sections ci-dessous décrivent encore l’application Partie 2 (Servlet/JSP/JDBC), conservée dans le dépôt comme version antérieure.
 
 Application de gestion des inscriptions aux ateliers de cybersécurité de l’Université Centrale. Cette version remplace la simulation JSP de Partie 1 par une application MVC Servlets/JSP, une persistance JDBC relationnelle, l’authentification et le contrôle des règles métier.
 
