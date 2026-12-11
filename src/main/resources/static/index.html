@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="AtelierCampus — gestion sécurisée des inscriptions aux ateliers de cybersécurité. Démonstrateur Spring Boot, JPA et API REST.">
+    <title>AtelierCampus · Partie 3 — Spring Boot, JPA & API REST</title>
+    <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="#top" aria-label="AtelierCampus, accueil">Atelier<span>Campus</span></a>
+    <nav class="nav" aria-label="Navigation principale">
+        <a href="#catalogue">Catalogue</a>
+        <a href="#espace">Mon espace</a>
+        <a href="#gestion" id="navGestion" class="hidden">Gestion</a>
+        <a href="/verification.html" target="_blank" rel="noopener">Vérifications</a>
+    </nav>
+    <div class="session">
+        <span id="sessionBadge" class="badge badge-session hidden"></span>
+        <button id="logout" type="button" class="btn btn-ghost hidden">Déconnexion</button>
+    </div>
+</header>
+
+<main id="top">
+    <section class="hero" aria-labelledby="heroTitle">
+        <div class="hero-copy">
+            <p class="eyebrow">DÉVELOPPEMENT JEE · PARTIE 3</p>
+            <h1 id="heroTitle">Apprendre en<br><em>pratiquant.</em></h1>
+            <p class="hero-text">Découvrez les ateliers de cybersécurité de l'Université Centrale, consultez les places disponibles et gérez vos inscriptions en toute sécurité.</p>
+            <div class="hero-actions">
+                <a class="btn" href="#catalogue">Explorer le catalogue</a>
+                <a class="btn btn-ghost" href="#espace" id="heroAccount">Mon espace</a>
+            </div>
+            <ul class="hero-points" aria-label="Points clés">
+                <li>API REST JSON</li>
+                <li>Transactions & verrouillage</li>
+                <li>Sessions et CSRF</li>
+            </ul>
+        </div>
+        <aside class="hero-panel" aria-label="Technologies">
+            <span class="panel-label">API REST</span>
+            <strong>Spring Boot<br>+ JPA</strong>
+            <small>Spring Security · Hibernate · H2<br>Réservation transactionnelle</small>
+        </aside>
+    </section>
+
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+    <section id="catalogue" class="section" aria-labelledby="catalogueTitle">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">PROGRAMME</p>
+                <h2 id="catalogueTitle">Ateliers à venir</h2>
+                <p class="section-sub">Seuls les ateliers futurs disposant d'au moins une place sont affichés.</p>
+            </div>
+            <form id="searchForm" class="search" role="search">
+                <label class="sr-only" for="search">Rechercher un atelier par titre</label>
+                <input id="search" name="q" type="search" placeholder="Rechercher un atelier…" autocomplete="off">
+                <button class="btn" type="submit">Rechercher</button>
+            </form>
+        </div>
+        <div id="workshops" class="grid" aria-live="polite"></div>
+    </section>
+
+    <section id="espace" class="section" aria-labelledby="espaceTitle">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">ESPACE PERSONNEL</p>
+                <h2 id="espaceTitle">Votre compte</h2>
+                <p class="section-sub">Connectez-vous pour réserver une place et suivre vos inscriptions.</p>
+            </div>
+        </div>
+
+        <div id="loginPanel" class="panel login-panel">
+            <div class="login-intro">
+                <h3>Connexion sécurisée</h3>
+                <p>Authentification par session, mots de passe BCrypt et jeton CSRF sur chaque écriture.</p>
+                <div class="demo-accounts">
+                    <p class="demo-title">Comptes de démonstration (fictifs)</p>
+                    <div class="demo-row">
+                        <code>ahmed@gmail.com</code><span>/</span><code>Etudiant2026!</code>
+                        <button type="button" class="btn btn-small btn-ghost" data-fill="ahmed@gmail.com|Etudiant2026!">Remplir étudiant</button>
+                    </div>
+                    <div class="demo-row">
+                        <code>gestionnaire@ateliercampus.tn</code><span>/</span><code>Gestionnaire2026!</code>
+                        <button type="button" class="btn btn-small btn-ghost" data-fill="gestionnaire@ateliercampus.tn|Gestionnaire2026!">Remplir gestionnaire</button>
+                    </div>
+                    <p class="demo-note">Tous les comptes étudiants : <code>Etudiant2026!</code></p>
+                </div>
+            </div>
+            <form id="loginForm" class="form login-form" novalidate>
+                <label for="loginEmail">Adresse email</label>
+                <input id="loginEmail" name="email" type="email" required autocomplete="username" placeholder="prenom@exemple.fr">
+                <label for="loginPassword">Mot de passe</label>
+                <input id="loginPassword" name="motDePasse" type="password" required autocomplete="current-password" placeholder="Votre mot de passe">
+                <p id="loginError" class="form-error hidden" role="alert"></p>
+                <button class="btn btn-block" type="submit">Se connecter</button>
+            </form>
+        </div>
+
+        <div id="profilePanel" class="panel profile-panel hidden">
+            <div class="profile-head">
+                <div>
+                    <p class="eyebrow">SESSION ACTIVE</p>
+                    <h3 id="profileName">—</h3>
+                    <p id="profileEmail" class="muted">—</p>
+                </div>
+                <span id="profileRole" class="badge">—</span>
+            </div>
+            <div id="studentSpace">
+                <div class="section-head compact">
+                    <h3>Mes inscriptions</h3>
+                    <span class="muted" id="studentHint">Confirmez, annulez ou réactivez une inscription.</span>
+                </div>
+                <div class="table-wrap">
+                    <table class="data-table">
+                        <thead>
+                        <tr><th>Atelier</th><th>Date de l'atelier</th><th>Inscription</th><th>Statut</th><th>Action</th></tr>
+                        </thead>
+                        <tbody id="mineBody"></tbody>
+                    </table>
+                </div>
+                <p id="mineEmpty" class="empty hidden">Aucune inscription pour le moment. Choisissez un atelier dans le catalogue.</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="gestion" class="section hidden" aria-labelledby="gestionTitle">
+        <div class="section-head">
+            <div>
+                <p class="eyebrow">TABLEAU DE BORD</p>
+                <h2 id="gestionTitle">Gestion des ateliers</h2>
+                <p class="section-sub">Création, modification, suppression et suivi des participants. Réservé au rôle GESTIONNAIRE.</p>
+            </div>
+            <button id="newAtelier" type="button" class="btn">Nouvel atelier</button>
+        </div>
+
+        <div id="stats" class="stats" aria-label="Indicateurs"></div>
+
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr><th>Atelier</th><th>Date</th><th>Capacité</th><th>Confirmés</th><th>Places</th><th>État</th><th>Actions</th></tr>
+                </thead>
+                <tbody id="managerBody"></tbody>
+            </table>
+        </div>
+
+        <div id="formPanel" class="panel form-panel hidden">
+            <div class="section-head compact">
+                <h3 id="formTitle">Nouvel atelier</h3>
+                <button id="cancelEdit" type="button" class="btn btn-ghost btn-small">Annuler</button>
+            </div>
+            <form id="atelierForm" class="form grid-form" novalidate>
+                <input type="hidden" name="id">
+                <div class="field span-2">
+                    <label for="atelierTitre">Titre</label>
+                    <input id="atelierTitre" name="titre" type="text" maxlength="180" required>
+                </div>
+                <div class="field span-2">
+                    <label for="atelierDescription">Description</label>
+                    <textarea id="atelierDescription" name="description" rows="3" maxlength="4000" required></textarea>
+                </div>
+                <div class="field">
+                    <label for="atelierDate">Date et heure</label>
+                    <input id="atelierDate" name="dateHeure" type="datetime-local" required>
+                </div>
+                <div class="field">
+                    <label for="atelierCapacite">Capacité</label>
+                    <input id="atelierCapacite" name="capacite" type="number" min="1" max="10000" value="10" required>
+                </div>
+                <div class="field">
+                    <label for="atelierAnimateur">Animateur</label>
+                    <input id="atelierAnimateur" name="animateur" type="text" maxlength="200" placeholder="Équipe sécurité">
+                </div>
+                <div class="field">
+                    <label for="atelierSalle">Salle</label>
+                    <input id="atelierSalle" name="salle" type="text" maxlength="100" placeholder="Salle A">
+                </div>
+                <div class="field">
+                    <label for="atelierNiveau">Niveau</label>
+                    <input id="atelierNiveau" name="niveau" type="text" maxlength="50" placeholder="Intermédiaire">
+                </div>
+                <p id="formError" class="form-error hidden span-2" role="alert"></p>
+                <div class="span-2 form-actions">
+                    <button class="btn" type="submit">Enregistrer l'atelier</button>
+                    <span class="muted">La capacité ne peut pas descendre sous le nombre de confirmés.</span>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div><strong>AtelierCampus</strong> · Université Centrale · Développement JEE</div>
+    <div>Partie 3 — Spring Boot, Spring Data JPA, API REST &amp; Spring Security</div>
+</footer>
+
+<div id="modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-dialog">
+        <div class="modal-head">
+            <h2 id="modalTitle">Détail</h2>
+            <button id="modalClose" type="button" class="btn btn-ghost btn-small" aria-label="Fermer">Fermer</button>
+        </div>
+        <div id="modalBody" class="modal-body"></div>
+    </div>
+</div>
+
+<script src="/app.js"></script>
+</body>
+</html>

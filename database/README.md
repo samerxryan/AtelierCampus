@@ -1,13 +1,51 @@
-# Base de données AtelierCampus
+# Base de données — AtelierCampus Partie 3
 
-Le projet embarque H2 2.x en mode fichier. Au premier démarrage, le listener exécute `schema.sql` puis `data.sql` depuis le classpath. Les données durables résident par défaut dans `${user.home}/.ateliercampus/ateliercampus`; le dossier est créé automatiquement.
+Deux mécanismes coexistent, volontairement :
 
-Les scripts reproductibles sont `schema.sql` et `data.sql`. Pour les exécuter manuellement, lancer le Shell H2 avec le pilote fourni par Maven puis ouvrir une connexion JDBC vers le fichier indiqué. Le schéma possède des clés étrangères, des identifiants générés, les contraintes de statut et capacité, ainsi que l'unicité du couple étudiant/atelier.
+1. **Exécution normale** : Hibernate (`spring.jpa.hibernate.ddl-auto=update`) crée
+   ou met à jour le schéma, puis `SeedData` insère le jeu de démonstration si les
+   tables sont vides.
+2. **Scripts fournis** : `schema.sql` et `data.sql` documentent le schéma et
+   permettent une initialisation manuelle dans H2.
 
-La configuration peut être remplacée par les variables `ATELIERCAMPUS_JDBC_URL`, `ATELIERCAMPUS_DB_USER` et `ATELIERCAMPUS_DB_PASSWORD`. L'exemple non sensible est dans `../config/database.example.properties`. En déploiement de démonstration, conserver les comptes de développement isolés; ne pas réutiliser ces identifiants en production.
+## Fichiers
 
-Comptes de développement uniquement (mots de passe hachés BCrypt dans la base) :
-- Étudiant : `ahmed@gmail.com` / `Etudiant2026!`
-- Gestionnaire : `gestionnaire@ateliercampus.local` / `Gestionnaire2026!`
+| Fichier | Rôle |
+|---|---|
+| `schema.sql` | tables `etudiants`, `ateliers`, `inscriptions`, contraintes et index |
+| `data.sql` | 6 comptes BCrypt, 4 ateliers, 5 inscriptions |
+| `ateliercampus-p3.mv.db` | base H2 locale créée à l’exécution (non versionnée) |
 
-Les comptes sont créés par l'initialiseur au premier démarrage. Le script SQL apporte les ateliers de démonstration ; l'initialiseur insère les comptes et inscriptions de démonstration de façon idempotente.
+## Contraintes
+
+- `etudiants.email` : unique.
+- `inscriptions (etudiant_id, atelier_id)` : unique.
+- `inscriptions.atelier_id` et `etudiant_id` : clés étrangères `NOT NULL`.
+- `ateliers.capacite > 0`.
+- Index `(atelier_id, statut)` pour le comptage des places confirmées.
+
+## Réinitialisation
+
+```powershell
+# Application arrêtée
+Remove-Item database\ateliercampus-p3* -Force
+java -jar target\AtelierCampus.jar
+```
+
+Le seed Java réinsère alors les données avec des dates relatives au démarrage.
+
+## Initialisation manuelle (optionnelle)
+
+```powershell
+java -cp "$env:USERPROFILE\.m2\repository\com\h2database\h2\2.3.232\h2-2.3.232.jar" `
+  org.h2.tools.RunScript `
+  -url "jdbc:h2:file:./database/ateliercampus-p3" -user sa -password "" `
+  -script database/schema.sql
+java -cp "$env:USERPROFILE\.m2\repository\com\h2database\h2\2.3.232\h2-2.3.232.jar" `
+  org.h2.tools.RunScript `
+  -url "jdbc:h2:file:./database/ateliercampus-p3" -user sa -password "" `
+  -script database/data.sql
+```
+
+Les mots de passe de `data.sql` sont des condensats BCrypt de démonstration :
+`Etudiant2026!` pour les étudiants, `Gestionnaire2026!` pour le gestionnaire.

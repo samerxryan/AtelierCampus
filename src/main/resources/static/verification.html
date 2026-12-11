@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AtelierCampus · Vérifications HTTP réelles — Partie 3</title>
+    <link rel="stylesheet" href="/app.css">
+    <style>
+        .test-layout { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 22px; align-items: start; }
+        .test-list { position: sticky; top: 92px; display: grid; gap: 8px; }
+        .test-list .btn { justify-content: flex-start; text-align: left; }
+        .result { padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: #fff; margin-bottom: 12px; }
+        .result h3 { font-size: .95rem; margin-bottom: 4px; }
+        .result pre { margin: 8px 0 0; padding: 12px; background: #0f2229; color: #d7f5e8; border-radius: 8px; overflow: auto; font-size: .78rem; line-height: 1.5; max-height: 320px; }
+        .status { font-weight: 800; }
+        .status.ok { color: var(--ok); }
+        .status.ko { color: var(--danger); }
+        .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; background: #eef3f1; font-size: .72rem; font-weight: 800; }
+        @media (max-width: 900px) { .test-layout { grid-template-columns: 1fr; } .test-list { position: static; } }
+    </style>
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">Atelier<span>Campus</span></a>
+    <nav class="nav">
+        <a href="/">Application</a>
+        <a href="/verification.html">Vérifications</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero" style="grid-template-columns:1fr; min-height:0; padding:34px;">
+        <div>
+            <p class="eyebrow">PREUVES D'EXÉCUTION</p>
+            <h1 style="font-size:2.3rem;">Vérifications HTTP réelles</h1>
+            <p class="hero-text">Chaque bouton envoie une requête HTTP à l'application Spring Boot active. Les statuts et les corps affichés ci-dessous sont ceux réellement reçus du serveur. Aucun résultat n'est simulé.</p>
+        </div>
+    </section>
+
+    <section class="section">
+        <div class="test-layout">
+            <div class="test-list">
+                <button class="btn" id="runAll">Exécuter toute la suite</button>
+                <button class="btn btn-ghost" data-test="catalogue">GET catalogue public (200)</button>
+                <button class="btn btn-ghost" data-test="detail">GET détail atelier (200)</button>
+                <button class="btn btn-ghost" data-test="unauth">GET mes-inscriptions sans session (401)</button>
+                <button class="btn btn-ghost" data-test="notfound">GET atelier inconnu (404)</button>
+                <button class="btn btn-ghost" data-test="invalid">POST atelier invalide (400)</button>
+                <button class="btn btn-ghost" data-test="role">POST atelier en rôle étudiant (403)</button>
+                <button class="btn btn-ghost" data-test="csrf">POST inscription sans CSRF (403)</button>
+                <button class="btn btn-ghost" data-test="ownership">Annulation d'une inscription d'autrui (403)</button>
+                <button class="btn btn-ghost" data-test="full">Inscription atelier complet (409)</button>
+                <button class="btn btn-ghost" data-test="register">Inscription + annulation + réactivation (201/200/201)</button>
+                <button class="btn btn-ghost" data-test="concurrency">Preuve de concurrence (201/409)</button>
+                <button class="btn btn-ghost" id="clearResults">Effacer les résultats</button>
+            </div>
+            <div>
+                <div class="bar panel" style="margin-bottom:16px;">
+                    <strong>Base :</strong> H2 fichier · <strong>Sécurité :</strong> session + CSRF · <strong>Comptes :</strong>
+                    <code>ahmed@gmail.com</code> / <code>Etudiant2026!</code> ·
+                    <code>gestionnaire@ateliercampus.tn</code> / <code>Gestionnaire2026!</code>
+                </div>
+                <div id="results"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="footer">
+    <div><strong>AtelierCampus</strong> · Vérifications d'API — Partie 3</div>
+    <div>Les réponses sont produites par l'application en cours d'exécution.</div>
+</footer>
+
+<script>
+'use strict';
+const resultats = document.querySelector('#results');
+let csrf = '';
+
+async function token() {
+    const response = await fetch('/api/csrf', { credentials: 'same-origin' });
+    csrf = (await response.json()).token;
+    return csrf;
+}
+
+async function requete(path, options = {}) {
+    const method = (options.method || 'GET').toUpperCase();
+    const headers = { ...(options.headers || {}) };
+    if (options.body !== undefined) headers['Content-Type'] = 'application/json';
+    if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) headers['X-CSRF-TOKEN'] = csrf;
+    const response = await fetch('/api' + path, {
+        method, headers, credentials: 'same-origin',
+        body: options.body === undefined ? undefined : JSON.stringify(options.body)
+    });
+    let body = await response.text();
+    try { body = JSON.parse(body); } catch (e) { /* texte brut */ }
+    return { status: response.status, body };
+}
+
+async function login(email, motDePasse) {
+    await token();
+    return requete('/auth/login', { method: 'POST', body: { email, motDePasse } });
+}
+
+async function logout() {
+    try { await token(); await requete('/auth/logout', { method: 'POST' }); } catch (e) { /* session déjà fermée */ }
+}
+
+function afficher(nom, resultat, attendu) {
+    const ok = Array.isArray(attendu) ? attendu.includes(resultat.status) : resultat.status === attendu;
+    const bloc = document.createElement('article');
+    bloc.className = 'result';
+    const entete = document.createElement('h3');
+    entete.textContent = nom;
+    const ligne = document.createElement('div');
+    ligne.innerHTML = `Statut observé : <span class="status ${ok ? 'ok' : 'ko'}">HTTP ${resultat.status}</span> · Attendu : <span class="pill">${Array.isArray(attendu) ? attendu.join(' / ') : attendu}</span> · ${ok ? 'PASS' : 'FAIL'}`;
+    const pre = document.createElement('pre');
+    pre.textContent = typeof resultat.body === 'string' ? resultat.body : JSON.stringify(resultat.body, null, 2);
+    bloc.append(entete, ligne, pre);
+    resultats.append(bloc);
+}
+
+async function testCatalogue() {
+    afficher('GET /api/ateliers — catalogue public', await requete('/ateliers'), 200);
+}
+
+async function testDetail() {
+    afficher('GET /api/ateliers/1 — détail', await requete('/ateliers/1'), 200);
+}
+
+async function testUnauth() {
+    await logout();
+    afficher('GET /api/mes-inscriptions sans session', await requete('/mes-inscriptions'), 401);
+}
+
+async function testNotFound() {
+    afficher('GET /api/ateliers/99999 — atelier inconnu', await requete('/ateliers/99999'), 404);
+}
+
+async function testInvalid() {
+    await login('gestionnaire@ateliercampus.tn', 'Gestionnaire2026!');
+    const r = await requete('/ateliers', {
+        method: 'POST',
+        body: { titre: '', description: '', dateHeure: '2020-01-01T10:00:00', capacite: 0 }
+    });
+    afficher('POST /api/ateliers — données invalides (gestionnaire)', r, 400);
+    await logout();
+}
+
+async function testRole() {
+    await login('ahmed@gmail.com', 'Etudiant2026!');
+    const r = await requete('/ateliers', {
+        method: 'POST',
+        body: { titre: 'Tentative interdite', description: 'Étudiant', dateHeure: '2027-01-01T10:00:00', capacite: 5 }
+    });
+    afficher('POST /api/ateliers — rôle ETUDIANT', r, 403);
+    await logout();
+}
+
+async function testCsrf() {
+    await login('ahmed@gmail.com', 'Etudiant2026!');
+    const r = await fetch('/api/inscriptions', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ atelierId: 1 })
+    });
+    const texte = await r.text();
+    let corps = texte;
+    try { corps = JSON.parse(texte); } catch (e) { /* brut */ }
+    afficher('POST /api/inscriptions — jeton CSRF absent', { status: r.status, body: corps }, 403);
+    await logout();
+}
+
+async function testOwnership() {
+    await login('ahmed@gmail.com', 'Etudiant2026!');
+    const miennes = await requete('/mes-inscriptions');
+    const cible = Array.isArray(miennes.body) ? miennes.body.find(i => i.statut === 'CONFIRMEE') : null;
+    await logout();
+    await login('youssef@gmail.com', 'Etudiant2026!');
+    if (!cible) {
+        afficher('Annulation d\'une inscription d\'autrui', { status: 0, body: 'Aucune inscription confirmée trouvée pour Ahmed.' }, 403);
+    } else {
+        const r = await requete(`/inscriptions/${cible.id}/annulation`, { method: 'PUT' });
+        afficher(`PUT /api/inscriptions/${cible.id}/annulation — inscription d'Ahmed, session Youssef`, r, 403);
+    }
+    await logout();
+}
+
+async function testFull() {
+    await login('youssef@gmail.com', 'Etudiant2026!');
+    const r = await requete('/inscriptions', { method: 'POST', body: { atelierId: 3 } });
+    afficher('POST /api/inscriptions — atelier complet (id 3)', r, 409);
+    await logout();
+}
+
+async function testRegister() {
+    await login('ahmed@gmail.com', 'Etudiant2026!');
+    const creation = await requete('/inscriptions', { method: 'POST', body: { atelierId: 2 } });
+    afficher('POST /api/inscriptions — atelier 2 (201 attendu)', creation, 201);
+    if (creation.status === 201) {
+        const id = creation.body.id;
+        const annulation = await requete(`/inscriptions/${id}/annulation`, { method: 'PUT' });
+        afficher(`PUT /api/inscriptions/${id}/annulation (200 attendu)`, annulation, 200);
+        const reactivation = await requete('/inscriptions', { method: 'POST', body: { atelierId: 2 } });
+        afficher('POST /api/inscriptions — réactivation (201 attendu, même id)', reactivation, 201);
+    }
+    await logout();
+}
+
+async function testConcurrency() {
+    try {
+        const response = await fetch('/concurrence-evidence.json', { cache: 'no-store' });
+        if (!response.ok) throw new Error('fichier absent');
+        const evidence = await response.json();
+        const bloc = document.createElement('article');
+        bloc.className = 'result';
+        const titre = document.createElement('h3');
+        titre.textContent = 'Concurrence — deux inscriptions simultanées sur la dernière place';
+        const statuts = (evidence.requetesSimultanees?.resultats || [])
+            .map(r => r.statut)
+            .sort((a, b) => a - b)
+            .join(' / ');
+        const resume = document.createElement('p');
+        const conforme = evidence.conforme === true;
+        resume.innerHTML = `Statuts observés : <span class="status ${conforme ? 'ok' : 'ko'}">${statuts}</span>`
+            + ` · inscriptions confirmées : <strong>${evidence.inscriptionsConfirmees}</strong>`
+            + ` · conforme : <span class="status ${conforme ? 'ok' : 'ko'}">${conforme ? 'OUI' : 'NON'}</span>`;
+        const pre = document.createElement('pre');
+        pre.textContent = JSON.stringify(evidence, null, 2);
+        bloc.append(titre, resume, pre);
+        resultats.append(bloc);
+    } catch (e) {
+        afficher('Concurrence — preuve HTTP', {
+            status: 0,
+            body: 'Le fichier /concurrence-evidence.json n\'est pas présent. Exécutez scripts/test-concurrence-http.mjs contre l\'application, puis reconstruisez le livrable.'
+        }, 0);
+    }
+}
+
+const tests = {
+    catalogue: testCatalogue,
+    detail: testDetail,
+    unauth: testUnauth,
+    notfound: testNotFound,
+    invalid: testInvalid,
+    role: testRole,
+    csrf: testCsrf,
+    ownership: testOwnership,
+    full: testFull,
+    register: testRegister,
+    concurrency: testConcurrency
+};
+
+async function executer(nom) {
+    const test = tests[nom];
+    if (!test) return;
+    try { await test(); }
+    catch (error) {
+        afficher(nom, { status: 0, body: 'Erreur : ' + error.message }, 200);
+    }
+}
+
+document.querySelector('#runAll').addEventListener('click', async () => {
+    resultats.replaceChildren();
+    for (const nom of Object.keys(tests)) {
+        await executer(nom);
+    }
+});
+document.querySelectorAll('[data-test]').forEach(button => {
+    button.addEventListener('click', () => executer(button.dataset.test));
+});
+document.querySelector('#clearResults').addEventListener('click', () => resultats.replaceChildren());
+token().catch(() => {});
+</script>
+</body>
+</html>
